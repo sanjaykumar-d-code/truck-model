@@ -1,0 +1,1756 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>APEXAXLE — Heavy Duty. Zero Compromise.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@200;300;400;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    html,
+    body {
+      background: #000;
+      width: 100%;
+      overflow-x: hidden;
+      overflow-y: auto
+    }
+
+    body {
+      cursor: none;
+      -ms-overflow-style: none;
+      scrollbar-width: none
+    }
+
+    body::-webkit-scrollbar {
+      display: none
+    }
+
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      display: block;
+      z-index: 1;
+      pointer-events: none
+    }
+
+    #scroll-spacer {
+      height: 700vh;
+      width: 100%;
+      pointer-events: none
+    }
+
+    #cur {
+      position: fixed;
+      width: 7px;
+      height: 7px;
+      background: #ff4500;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%)
+    }
+
+    #cur-ring {
+      position: fixed;
+      width: 32px;
+      height: 32px;
+      border: 1.5px solid rgba(255, 69, 0, .5);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: width .2s, height .2s
+    }
+
+    #prog {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      height: 2px;
+      background: linear-gradient(90deg, #ff4500, #ffaa00, #00d4ff);
+      z-index: 9999;
+      width: 0%
+    }
+
+    /* Loader */
+    #loader {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background: #000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      transition: opacity 1.1s ease
+    }
+
+    #loader.out {
+      opacity: 0;
+      pointer-events: none
+    }
+
+    #ldr-scan {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 3px;
+      background: linear-gradient(90deg, transparent, rgba(255,69,0,0.8), transparent);
+      animation: scan 2.2s ease-in-out infinite;
+      opacity: 0.5;
+    }
+    @keyframes scan {
+      0% { top: 0; }
+      100% { top: 100%; }
+    }
+
+    #ldr-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 52px;
+      letter-spacing: 14px;
+      color: #fff;
+      opacity: .95;
+      text-shadow: 0 0 40px rgba(255,69,0,0.4);
+    }
+
+    #ldr-tagline {
+      font-family: 'Inter', sans-serif;
+      font-weight: 200;
+      font-size: 10px;
+      letter-spacing: 6px;
+      color: rgba(255,255,255,0.3);
+      margin-top: -14px;
+    }
+
+    #ldr-sub {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 3px;
+      color: rgba(255, 255, 255, .3)
+    }
+
+    #ldr-wrap {
+      width: 280px;
+      height: 1px;
+      background: rgba(255, 255, 255, .06);
+      border-radius: 2px;
+      overflow: hidden
+    }
+
+    #ldr-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ff4500, #ffaa00, #ff4500);
+      background-size: 200% 100%;
+      animation: barShimmer 1.5s linear infinite;
+      transition: width .25s
+    }
+    @keyframes barShimmer {
+      0% { background-position: 0% 0%; }
+      100% { background-position: 200% 0%; }
+    }
+
+    /* Phase indicator */
+    #phases {
+      position: fixed;
+      right: 20px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 9999
+    }
+
+    .ph {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .18);
+      transition: background .4s, transform .4s
+    }
+
+    .ph.on {
+      background: #ff4500;
+      transform: scale(1.6)
+    }
+
+    /* Scroll hint */
+    #hint {
+      position: fixed;
+      bottom: 26px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 3px;
+      color: rgba(255, 255, 255, .3);
+      z-index: 9999;
+      pointer-events: none;
+      transition: opacity .8s
+    }
+
+    /* Corner Logo */
+    #corner-logo {
+      position: fixed;
+      top: 20px;
+      right: 24px;
+      z-index: 9999;
+      pointer-events: none;
+      text-align: right;
+    }
+    #corner-logo .cl-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 18px;
+      letter-spacing: 5px;
+      color: rgba(255,255,255,0.85);
+    }
+    #corner-logo .cl-sep {
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,69,0,0.6));
+      margin-top: 3px;
+    }
+    #corner-logo .cl-sub {
+      font-family: 'Inter', sans-serif;
+      font-weight: 200;
+      font-size: 8px;
+      letter-spacing: 3px;
+      color: rgba(255,255,255,0.3);
+      margin-top: 4px;
+    }
+
+    /* Vignette */
+    #vignette {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(ellipse at center, transparent 30%, rgba(0,0,0,0.75) 100%);
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    /* Cinematic Letterbox */
+    #letter-top, #letter-bot {
+      position: fixed;
+      left: 0; right: 0;
+      background: #000;
+      z-index: 8;
+      pointer-events: none;
+      transition: height 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+      height: 0;
+    }
+    #letter-top { top: 0; }
+    #letter-bot { bottom: 0; }
+    #letter-top.cin, #letter-bot.cin { height: 3.5vh; }
+
+    /* Assembly Sub-Label */
+    #asm-label {
+      position: fixed;
+      bottom: 9%;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      text-align: center;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.5s;
+    }
+    #asm-label.visible { opacity: 1; }
+    #asm-label .al-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 28px;
+      letter-spacing: 6px;
+      color: #fff;
+    }
+    #asm-label .al-sub {
+      font-family: 'Inter', sans-serif;
+      font-weight: 200;
+      font-size: 9px;
+      letter-spacing: 3px;
+      color: rgba(255,255,255,0.4);
+      margin-top: 3px;
+    }
+
+    /* Part Counter */
+    #part-counter {
+      position: fixed;
+      bottom: 9%;
+      right: 36px;
+      z-index: 10;
+      text-align: right;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.5s;
+    }
+    #part-counter.visible { opacity: 1; }
+    #part-counter .pc-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 36px;
+      letter-spacing: 2px;
+      color: #ff4500;
+      line-height: 1;
+    }
+    #part-counter .pc-of {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 2px;
+      color: rgba(255,255,255,0.3);
+      margin-top: 2px;
+    }
+
+    /* Mute/Unmute Toggle Button */
+    #audio-btn {
+      position: fixed;
+      top: 24px;
+      left: 24px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 99999;
+      pointer-events: auto;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: background 0.3s, border-color 0.3s, transform 0.2s, box-shadow 0.3s;
+    }
+
+    #audio-btn:hover {
+      background: rgba(255, 69, 0, 0.12);
+      border-color: rgba(255, 69, 0, 0.5);
+      transform: scale(1.06);
+      box-shadow: 0 0 18px rgba(255,69,0,0.2);
+    }
+
+    #audio-btn:active {
+      transform: scale(0.94);
+    }
+
+    #audio-btn svg {
+      width: 18px;
+      height: 18px;
+      fill: rgba(255,255,255,0.8);
+      transition: fill 0.3s;
+    }
+
+    #audio-btn:hover svg {
+      fill: #ff6030;
+    }
+
+    /* Text Overlays Styling */
+    .t-overlay {
+      position: fixed;
+      z-index: 10;
+      color: #fff;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.8s cubic-bezier(0.25, 1, 0.5, 1), transform 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    /* Hero Text */
+    #t-hero {
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -40%);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      width: 90%;
+    }
+
+    #t-hero .t-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 84px;
+      letter-spacing: 20px;
+      line-height: 1;
+      text-shadow: 0 0 30px rgba(255, 69, 0, 0.2);
+    }
+
+    #t-hero .t-divider {
+      width: 80px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #ff4500, transparent);
+    }
+
+    #t-hero .t-subtitle {
+      font-family: 'Inter', sans-serif;
+      font-weight: 200;
+      font-size: 13px;
+      letter-spacing: 7px;
+      color: rgba(255, 255, 255, 0.65);
+    }
+
+    /* Assembly Text */
+    #t-asm {
+      top: 40px;
+      left: 40px;
+      text-align: left;
+      transform: translateY(15px);
+    }
+
+    #t-asm .t-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 34px;
+      letter-spacing: 5px;
+    }
+
+    #t-asm .t-subtitle {
+      font-family: 'Inter', sans-serif;
+      font-weight: 200;
+      font-size: 10px;
+      letter-spacing: 3px;
+      color: rgba(255, 255, 255, 0.5);
+      margin-top: 4px;
+    }
+
+    /* Driver View Text */
+    #t-drv {
+      bottom: 12%;
+      left: 50%;
+      transform: translate(-50%, 15px);
+      text-align: center;
+    }
+
+    #t-drv .t-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 44px;
+      letter-spacing: 8px;
+      text-shadow: 0 0 20px rgba(255, 69, 0, 0.15);
+    }
+
+    #t-drv .t-subtitle {
+      font-family: 'Inter', sans-serif;
+      font-weight: 200;
+      font-size: 11px;
+      letter-spacing: 4px;
+      color: rgba(255, 255, 255, 0.55);
+      margin-top: 5px;
+    }
+
+    /* Vanish Text */
+    #t-van {
+      bottom: 12%;
+      left: 50%;
+      transform: translate(-50%, 15px);
+      text-align: center;
+    }
+
+    #t-van .t-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 48px;
+      letter-spacing: 12px;
+      text-shadow: 0 0 20px rgba(255, 69, 0, 0.15);
+    }
+
+    #t-van .t-subtitle {
+      font-family: 'Inter', sans-serif;
+      font-weight: 200;
+      font-size: 11px;
+      letter-spacing: 5px;
+      color: rgba(255, 255, 255, 0.6);
+      margin-top: 6px;
+    }
+
+    .t-overlay.visible {
+      opacity: 1;
+    }
+    
+    #t-hero.visible {
+      transform: translate(-50%, -50%);
+    }
+
+    #t-asm.visible {
+      transform: translateY(0);
+    }
+
+    #t-drv.visible {
+      transform: translate(-50%, 0);
+    }
+
+    #t-van.visible {
+      transform: translate(-50%, 0);
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="loader">
+    <div id="ldr-scan"></div>
+    <div id="ldr-logo">APEXAXLE</div>
+    <div id="ldr-tagline">HEAVY DUTY · ZERO COMPROMISE</div>
+    <div id="ldr-wrap">
+      <div id="ldr-bar"></div>
+    </div>
+    <div id="ldr-sub">INITIALISING SYSTEMS...</div>
+  </div>
+  <!-- Fixed UI chrome -->
+  <div id="vignette"></div>
+  <div id="letter-top"></div>
+  <div id="letter-bot"></div>
+  <div id="corner-logo">
+    <div class="cl-name">APEXAXLE</div>
+    <div class="cl-sep"></div>
+    <div class="cl-sub">EST. MMXXIV</div>
+  </div>
+  <div id="cur"></div>
+  <div id="cur-ring"></div>
+  <div id="prog"></div>
+  <div id="phases">
+    <div class="ph on" id="ph0"></div>
+    <div class="ph" id="ph1"></div>
+    <div class="ph" id="ph2"></div>
+    <div class="ph" id="ph3"></div>
+  </div>
+  <!-- Floating Mute Toggle -->
+  <button id="audio-btn" aria-label="Toggle Mute" title="Toggle Sound">
+    <svg id="svg-unmuted" style="display: none;" viewBox="0 0 24 24">
+      <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+    </svg>
+    <svg id="svg-muted" viewBox="0 0 24 24">
+      <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.21.05-.42.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>
+    </svg>
+  </button>
+
+  <!-- Text Overlays -->
+  <div id="t-hero" class="t-overlay">
+    <div class="t-title">APEXAXLE</div>
+    <div class="t-divider"></div>
+    <div class="t-subtitle">HEAVY DUTY · ZERO COMPROMISE</div>
+  </div>
+
+  <div id="t-asm" class="t-overlay">
+    <div class="t-title">PRECISION ASSEMBLY</div>
+    <div class="t-subtitle">SCROLL TO BUILD THE MACHINE</div>
+  </div>
+
+  <div id="t-drv" class="t-overlay">
+    <div class="t-title">OPEN ROAD</div>
+    <div class="t-subtitle">COMMITTED TO THE HORIZON</div>
+  </div>
+
+  <div id="t-van" class="t-overlay">
+    <div class="t-title">INTO THE DISTANCE</div>
+    <div class="t-subtitle">APEXAXLE · BUILT FOR THE HORIZON</div>
+  </div>
+
+  <!-- Assembly Sub-Label -->
+  <div id="asm-label">
+    <div class="al-title" id="asm-label-title">STRUCTURAL CORE</div>
+    <div class="al-sub" id="asm-label-sub">CHASSIS · LOAD-BEARING FRAME</div>
+  </div>
+  <!-- Part Counter -->
+  <div id="part-counter">
+    <div class="pc-num" id="pc-num">0</div>
+    <div class="pc-of">PARTS ASSEMBLED</div>
+  </div>
+
+  <div id="hint">↓ SCROLL TO EXPERIENCE ↓</div>
+  <div id="scroll-spacer"></div>
+
+  <script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"
+  }
+}
+</script>
+  <script type="module">
+    import * as THREE from 'three';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { Sky } from 'three/addons/objects/Sky.js';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+    import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+    /* ─────────────────────────────────────
+       DYNAMIC AUDIO MANAGER (Web Audio API)
+    ───────────────────────────────────── */
+    class AudioManager {
+      constructor() {
+        this.ctx = null;
+        this.masterGain = null;
+        // Studio ambient
+        this.humOsc1 = null; this.humOsc2 = null; this.humGain = null;
+        // Diesel engine stack
+        this.engineOsc = null; this.engineSub = null; this.pistonOsc = null;
+        this.engineFilter = null; this.engineGain = null;
+        // Turbo whine
+        this.turboOsc = null; this.turboGain = null;
+        // Exhaust rumble noise
+        this.exhaustNoise = null; this.exhaustNoiseFilter = null; this.exhaustNoiseGain = null;
+        // Road rumble
+        this.rumbleNoise = null; this.rumbleFilter = null; this.rumbleGain = null;
+        // Wind
+        this.windSource = null; this.windFilterLow = null; this.windFilterHigh = null;
+        this.windGain = null; this.windLFO = null;
+        this.engineStarted = false;
+        this.lastGearSpeed = 0;
+        this.isMuted = true;
+        this.isInitialized = false;
+      }
+
+      init() {
+        if (this.isInitialized) return;
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        this.ctx = new AudioContextClass();
+        this.masterGain = this.ctx.createGain();
+        this.masterGain.gain.setValueAtTime(0, this.ctx.currentTime);
+        this.masterGain.connect(this.ctx.destination);
+        this.setupAmbientHum();
+        this.setupEngine();
+        this.setupWind();
+        this.isInitialized = true;
+      }
+
+      _makeNoise(dur = 2.0) {
+        const sr = this.ctx.sampleRate;
+        const len = sr * dur;
+        const buf = this.ctx.createBuffer(1, len, sr);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+        const src = this.ctx.createBufferSource();
+        src.buffer = buf; src.loop = true;
+        return src;
+      }
+
+      setupAmbientHum() {
+        this.humOsc1 = this.ctx.createOscillator();
+        this.humOsc2 = this.ctx.createOscillator();
+        const filter = this.ctx.createBiquadFilter();
+        this.humGain = this.ctx.createGain();
+        this.humOsc1.type = 'triangle'; this.humOsc1.frequency.value = 48;
+        this.humOsc2.type = 'sawtooth'; this.humOsc2.frequency.value = 48.3;
+        filter.type = 'lowpass'; filter.frequency.value = 80;
+        this.humGain.gain.value = 0.28;
+        this.humOsc1.connect(filter); this.humOsc2.connect(filter);
+        filter.connect(this.humGain); this.humGain.connect(this.masterGain);
+        this.humOsc1.start(); this.humOsc2.start();
+      }
+
+      setupEngine() {
+        // Core diesel oscillators
+        this.engineOsc = this.ctx.createOscillator();
+        this.engineSub = this.ctx.createOscillator();
+        this.pistonOsc = this.ctx.createOscillator();
+        this.engineFilter = this.ctx.createBiquadFilter();
+        this.engineGain = this.ctx.createGain();
+        this.engineOsc.type = 'sawtooth'; this.engineOsc.frequency.value = 60;
+        this.engineSub.type = 'square'; this.engineSub.frequency.value = 30;
+        this.pistonOsc.type = 'sawtooth'; this.pistonOsc.frequency.value = 15;
+        this.engineFilter.type = 'lowpass'; this.engineFilter.frequency.value = 200;
+        this.engineFilter.Q.value = 1.2;
+        this.engineGain.gain.value = 0.0;
+        const pistonGain = this.ctx.createGain(); pistonGain.gain.value = 0.18;
+        this.pistonOsc.connect(pistonGain); pistonGain.connect(this.engineGain.gain);
+        this.engineOsc.connect(this.engineFilter);
+        this.engineSub.connect(this.engineFilter);
+        this.engineFilter.connect(this.engineGain);
+        this.engineGain.connect(this.masterGain);
+        this.engineOsc.start(); this.engineSub.start(); this.pistonOsc.start();
+
+        // Turbo whine (high-pitched sine)
+        this.turboOsc = this.ctx.createOscillator();
+        this.turboGain = this.ctx.createGain();
+        this.turboOsc.type = 'sine'; this.turboOsc.frequency.value = 900;
+        this.turboGain.gain.value = 0.0;
+        this.turboOsc.connect(this.turboGain); this.turboGain.connect(this.masterGain);
+        this.turboOsc.start();
+
+        // Exhaust broadband rumble noise
+        this.exhaustNoise = this._makeNoise(3.0);
+        this.exhaustNoiseFilter = this.ctx.createBiquadFilter();
+        this.exhaustNoiseFilter.type = 'bandpass';
+        this.exhaustNoiseFilter.frequency.value = 160;
+        this.exhaustNoiseFilter.Q.value = 0.8;
+        this.exhaustNoiseGain = this.ctx.createGain(); this.exhaustNoiseGain.gain.value = 0.0;
+        this.exhaustNoise.connect(this.exhaustNoiseFilter);
+        this.exhaustNoiseFilter.connect(this.exhaustNoiseGain);
+        this.exhaustNoiseGain.connect(this.masterGain);
+        this.exhaustNoise.start();
+
+        // Road rumble (very low)
+        this.rumbleNoise = this._makeNoise(4.0);
+        this.rumbleFilter = this.ctx.createBiquadFilter();
+        this.rumbleFilter.type = 'lowpass'; this.rumbleFilter.frequency.value = 60;
+        this.rumbleGain = this.ctx.createGain(); this.rumbleGain.gain.value = 0.0;
+        this.rumbleNoise.connect(this.rumbleFilter);
+        this.rumbleFilter.connect(this.rumbleGain); this.rumbleGain.connect(this.masterGain);
+        this.rumbleNoise.start();
+      }
+
+      setupWind() {
+        const src = this._makeNoise(2.5);
+        this.windSource = src;
+        // Low howl layer
+        this.windFilterLow = this.ctx.createBiquadFilter();
+        this.windFilterLow.type = 'bandpass'; this.windFilterLow.Q.value = 1.5;
+        this.windFilterLow.frequency.value = 200;
+        // High whistle layer
+        this.windFilterHigh = this.ctx.createBiquadFilter();
+        this.windFilterHigh.type = 'bandpass'; this.windFilterHigh.Q.value = 3.0;
+        this.windFilterHigh.frequency.value = 900;
+        // Merge gain
+        this.windGain = this.ctx.createGain(); this.windGain.gain.value = 0.0;
+        src.connect(this.windFilterLow); this.windFilterLow.connect(this.windGain);
+        src.connect(this.windFilterHigh); this.windFilterHigh.connect(this.windGain);
+        this.windGain.connect(this.masterGain);
+        src.start();
+        // LFO: modulate low filter up, high filter down for realism
+        this.windLFO = this.ctx.createOscillator();
+        this.windLFO.type = 'sine'; this.windLFO.frequency.value = 0.09;
+        const lfoLow = this.ctx.createGain(); lfoLow.gain.value = 120;
+        const lfoHigh = this.ctx.createGain(); lfoHigh.gain.value = -200;
+        this.windLFO.connect(lfoLow); lfoLow.connect(this.windFilterLow.frequency);
+        this.windLFO.connect(lfoHigh); lfoHigh.connect(this.windFilterHigh.frequency);
+        this.windLFO.start();
+      }
+
+      playImpact() {
+        if (!this.isInitialized || this.isMuted) return;
+        const now = this.ctx.currentTime;
+        // Low thud
+        const thudOsc = this.ctx.createOscillator();
+        const thudGain = this.ctx.createGain();
+        thudOsc.type = 'triangle'; thudOsc.frequency.value = 65;
+        thudOsc.frequency.exponentialRampToValueAtTime(28, now + 0.12);
+        thudGain.gain.setValueAtTime(0.6, now);
+        thudGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+        thudOsc.connect(thudGain); thudGain.connect(this.masterGain);
+        thudOsc.start(now); thudOsc.stop(now + 0.25);
+        // Steel ring
+        const ringOsc = this.ctx.createOscillator();
+        const ringGain = this.ctx.createGain();
+        ringOsc.type = 'sine'; ringOsc.frequency.value = 1800;
+        ringGain.gain.setValueAtTime(0.08, now + 0.01);
+        ringGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.35);
+        ringOsc.connect(ringGain); ringGain.connect(this.masterGain);
+        ringOsc.start(now + 0.01); ringOsc.stop(now + 0.4);
+      }
+
+      playWeld() {
+        if (!this.isInitialized || this.isMuted) return;
+        const now = this.ctx.currentTime;
+        const sr = this.ctx.sampleRate;
+        const len = Math.floor(sr * 0.18);
+        const buf = this.ctx.createBuffer(1, len, sr);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          d[i] = (Math.random() * 2 - 1) * (1 - i / len); // decaying noise
+        }
+        const src = this.ctx.createBufferSource(); src.buffer = buf;
+        const f = this.ctx.createBiquadFilter();
+        f.type = 'bandpass'; f.frequency.value = 2800; f.Q.value = 1.5;
+        const g = this.ctx.createGain(); g.gain.value = 0.22;
+        src.connect(f); f.connect(g); g.connect(this.masterGain);
+        src.start(now); src.stop(now + 0.2);
+      }
+
+      playSnap() {
+        if (!this.isInitialized || this.isMuted) return;
+        this.playImpact();
+        const now = this.ctx.currentTime + 0.04;
+        const gainNode = this.ctx.createGain();
+        gainNode.gain.setValueAtTime(0.28, now);
+        gainNode.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+        [680, 960, 1300, 1900].forEach(f => {
+          const osc = this.ctx.createOscillator();
+          osc.type = 'sine'; osc.frequency.value = f;
+          osc.connect(gainNode); osc.start(now); osc.stop(now + 0.16);
+        });
+        gainNode.connect(this.masterGain);
+      }
+
+      playGearShift() {
+        if (!this.isInitialized || this.isMuted) return;
+        const now = this.ctx.currentTime;
+        const thud = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        thud.type = 'square'; thud.frequency.value = 85;
+        thud.frequency.exponentialRampToValueAtTime(40, now + 0.08);
+        g.gain.setValueAtTime(0.18, now);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+        thud.connect(g); g.connect(this.masterGain);
+        thud.start(now); thud.stop(now + 0.14);
+      }
+
+      startEngine() {
+        if (!this.isInitialized || this.isMuted || this.engineStarted) return;
+        this.engineStarted = true;
+        const now = this.ctx.currentTime;
+        // Cranking pulses
+        for (let i = 0; i < 5; i++) {
+          const t = now + i * 0.12;
+          const cg = this.ctx.createGain();
+          cg.gain.setValueAtTime(0.08, t);
+          cg.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+          const o = this.ctx.createOscillator();
+          o.type = 'sawtooth'; o.frequency.value = 140 + i * 12;
+          o.connect(cg); cg.connect(this.masterGain);
+          o.start(t); o.stop(t + 0.06);
+        }
+        // Engine catches
+        const ct = now + 0.7;
+        this.engineGain.gain.setValueAtTime(0, ct);
+        this.engineGain.gain.linearRampToValueAtTime(0.5, ct + 0.15);
+        this.engineOsc.frequency.setValueAtTime(30, ct);
+        this.engineOsc.frequency.exponentialRampToValueAtTime(100, ct + 0.35);
+        this.engineOsc.frequency.exponentialRampToValueAtTime(60, ct + 1.1);
+        this.engineSub.frequency.setValueAtTime(15, ct);
+        this.engineSub.frequency.exponentialRampToValueAtTime(50, ct + 0.35);
+        this.engineSub.frequency.exponentialRampToValueAtTime(30, ct + 1.1);
+        this.pistonOsc.frequency.setValueAtTime(10, ct);
+        this.pistonOsc.frequency.exponentialRampToValueAtTime(35, ct + 0.35);
+        this.pistonOsc.frequency.exponentialRampToValueAtTime(15, ct + 1.1);
+        // Turbo whine spools up
+        this.turboGain.gain.setValueAtTime(0, ct + 0.4);
+        this.turboGain.gain.linearRampToValueAtTime(0.022, ct + 1.2);
+        // Exhaust noise
+        this.exhaustNoiseGain.gain.setValueAtTime(0, ct);
+        this.exhaustNoiseGain.gain.linearRampToValueAtTime(0.18, ct + 0.5);
+      }
+
+      setMute(mute) {
+        if (mute) {
+          this.isMuted = true;
+          if (this.masterGain) this.masterGain.gain.linearRampToValueAtTime(0, this.ctx.currentTime + 0.3);
+        } else {
+          this.init();
+          if (this.ctx.state === 'suspended') this.ctx.resume();
+          this.isMuted = false;
+          this.masterGain.gain.linearRampToValueAtTime(0.7, this.ctx.currentTime + 0.4);
+        }
+      }
+    }
+
+    const audio = new AudioManager();
+
+    const initUI = () => {
+      const $audioBtn = document.getElementById('audio-btn');
+      const $svgMuted = document.getElementById('svg-muted');
+      const $svgUnmuted = document.getElementById('svg-unmuted');
+      if ($audioBtn) {
+        $audioBtn.addEventListener('click', () => {
+          const isMuted = !audio.isMuted;
+          audio.setMute(isMuted);
+          $svgMuted.style.display = isMuted ? 'block' : 'none';
+          $svgUnmuted.style.display = isMuted ? 'none' : 'block';
+        });
+      }
+    };
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initUI);
+    } else {
+      initUI();
+    }
+
+    /* ─────────────────────────────────────
+       CURSOR
+    ───────────────────────────────────── */
+    const $cur = document.getElementById('cur');
+    const $ring = document.getElementById('cur-ring');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; $cur.style.left = mx + 'px'; $cur.style.top = my + 'px'; });
+    (function ar() { rx += (mx - rx) * .1; ry += (my - ry) * .1; $ring.style.left = rx + 'px'; $ring.style.top = ry + 'px'; requestAnimationFrame(ar) })();
+
+    /* ─────────────────────────────────────
+       RENDERER
+    ───────────────────────────────────── */
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 0.65;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    document.body.appendChild(renderer.domElement);
+
+    /* ─────────────────────────────────────
+       SCENE & CAMERA
+    ───────────────────────────────────── */
+    const scene = new THREE.Scene();
+    const cam = new THREE.PerspectiveCamera(52, innerWidth / innerHeight, 0.05, 600000);
+    cam.position.set(0, 5, 28);
+
+    // Smooth camera state
+    const CP = new THREE.Vector3(0, 5, 28);  // current position (lerped)
+    const CL = new THREE.Vector3(0, 0, 0);   // current look
+    const TP = new THREE.Vector3(0, 5, 28);  // target position
+    const TL = new THREE.Vector3(0, 0, 0);   // target look
+
+    window.addEventListener('resize', () => {
+      cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix();
+      renderer.setSize(innerWidth, innerHeight);
+      composer.setSize(innerWidth, innerHeight);
+    });
+
+    /* ─────────────────────────────────────
+       ENVIRONMENT MAP (for PBR reflections)
+    ───────────────────────────────────── */
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const envMap = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environment = envMap;
+
+    /* ─────────────────────────────────────
+       POST-PROCESSING PIPELINE
+    ───────────────────────────────────── */
+    const composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, cam));
+    const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.15, 0.4, 0.88);
+    composer.addPass(bloom);
+    composer.addPass(new OutputPass());
+
+    /* ─────────────────────────────────────
+       ATMOSPHERIC SKY (Three.js Sky shader)
+    ───────────────────────────────────── */
+    const sky = new Sky();
+    sky.scale.setScalar(450000);
+    scene.add(sky);
+    const SU = sky.material.uniforms;
+    // Initialise to dark night/studio
+    SU.turbidity.value = 0.5;
+    SU.rayleigh.value = 0.12;
+    SU.mieCoefficient.value = 0.002;
+    SU.mieDirectionalG.value = 0.7;
+    SU.sunPosition.value.set(-0.5, -0.4, 0.8).normalize();
+
+    // Sun sphere glow (visible sun disk)
+    const sunSphere = new THREE.Mesh(
+      new THREE.SphereGeometry(5000, 16, 8),
+      new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xff8800, roughness: 1, metalness: 0 })
+    );
+    sunSphere.visible = false;
+    scene.add(sunSphere);
+
+    /* ─────────────────────────────────────
+       LIGHTS
+    ───────────────────────────────────── */
+    const ambL = new THREE.AmbientLight(0x8090cc, 0.2); scene.add(ambL);
+
+    const sunKey = new THREE.DirectionalLight(0xffffff, 0.6);
+    sunKey.position.set(15, 28, 14); sunKey.castShadow = true;
+    sunKey.shadow.mapSize.set(4096, 4096);
+    sunKey.shadow.camera.near = 0.5; sunKey.shadow.camera.far = 200;
+    sunKey.shadow.camera.left = -40; sunKey.shadow.camera.right = 40;
+    sunKey.shadow.camera.top = 40; sunKey.shadow.camera.bottom = -40;
+    sunKey.shadow.bias = -0.0008;
+    scene.add(sunKey);
+
+    const fillBlue = new THREE.DirectionalLight(0x3366ff, 0.3);
+    fillBlue.position.set(-15, 14, -14); scene.add(fillBlue);
+
+    const rimL = new THREE.DirectionalLight(0x0099ff, 0.2);
+    rimL.position.set(0, 6, -24); scene.add(rimL);
+
+    const spOrange = new THREE.SpotLight(0xff5500, 3, 90, Math.PI / 4, 0.5, 1);
+    spOrange.position.set(-18, 18, 10); spOrange.target.position.set(0, 0, 0);
+    spOrange.castShadow = true; scene.add(spOrange); scene.add(spOrange.target);
+
+    const spCyan = new THREE.SpotLight(0x00ccff, 2, 90, Math.PI / 3.5, 0.65, 1);
+    spCyan.position.set(18, 13, 7); spCyan.target.position.set(0, 0, 0);
+    scene.add(spCyan); scene.add(spCyan.target);
+
+    // Rotating studio sweep light (orbits the truck)
+    const sweepLight = new THREE.PointLight(0x4488ff, 0.6, 55, 2);
+    sweepLight.position.set(22, 12, 0);
+    scene.add(sweepLight);
+
+    // Weld flash point light (activated on part snap)
+    const weldFlash = new THREE.PointLight(0xffaa22, 0, 8, 2);
+    scene.add(weldFlash);
+
+
+    /* ─────────────────────────────────────
+       SCENE FOG (single object, mutated)
+    ───────────────────────────────────── */
+    const fog = new THREE.FogExp2(0x060a14, 0.001);
+    scene.fog = fog;
+
+    /* ─────────────────────────────────────
+       STUDIO FLOOR + GRID
+    ───────────────────────────────────── */
+    const floorMat = new THREE.MeshStandardMaterial({
+      color: 0x090d18, roughness: 0.95, metalness: 0.05, transparent: true, opacity: 1.0
+    });
+    const studioFloor = new THREE.Mesh(new THREE.PlaneGeometry(300, 300), floorMat);
+    studioFloor.rotation.x = -Math.PI / 2; studioFloor.position.y = -4.5; studioFloor.receiveShadow = true;
+    scene.add(studioFloor);
+
+    const grid = new THREE.GridHelper(300, 120, 0xff3300, 0x0d1525);
+    grid.position.y = -4.48; grid.material.opacity = 0.45; grid.material.transparent = true;
+    scene.add(grid);
+
+    /* ─────────────────────────────────────
+       DESERT TERRAIN with vertex displacement
+    ───────────────────────────────────── */
+    const TERRAIN_Z_CENTER = 160; // world Z center of desert
+    const tGeo = new THREE.PlaneGeometry(600, 800, 100, 140);
+    tGeo.rotateX(-Math.PI / 2);
+    const tv = tGeo.attributes.position;
+    for (let i = 0; i < tv.count; i++) {
+      const x = tv.getX(i), z = tv.getZ(i);
+      // Road corridor stays flat
+      const roadMask = Math.max(0, 1 - Math.pow(Math.abs(x) / 9.5, 2));
+      const d = (
+        Math.sin(x * .07) * 2.8 +
+        Math.sin(z * .035) * 3.5 +
+        Math.sin(x * .18 + z * .12) * 1.1 +
+        Math.sin(x * .32 + z * .21) * 0.55 +
+        Math.sin(z * .07) * 1.8
+      ) * (1 - roadMask);
+      tv.setY(i, -4.5 + d * 1.3);
+    }
+    tGeo.computeVertexNormals();
+    const tMat = new THREE.MeshStandardMaterial({
+      color: 0xb87332, roughness: 0.96, metalness: 0.0, transparent: true, opacity: 0
+    });
+    const terrainMesh = new THREE.Mesh(tGeo, tMat);
+    terrainMesh.position.set(0, 0, TERRAIN_Z_CENTER); terrainMesh.receiveShadow = true;
+    scene.add(terrainMesh);
+
+    // ─ Road surface ─
+    const roadMat = new THREE.MeshStandardMaterial({ color: 0x1c1c1c, roughness: 0.88, metalness: 0.02, transparent: true, opacity: 0 });
+    const roadMesh = new THREE.Mesh(new THREE.PlaneGeometry(9, 700), roadMat);
+    roadMesh.rotation.x = -Math.PI / 2; roadMesh.position.set(0, -4.43, TERRAIN_Z_CENTER); roadMesh.receiveShadow = true;
+    scene.add(roadMesh);
+
+    // Edge white lines
+    function makeStripe(xo, col, w = 0.28) {
+      const m = new THREE.MeshStandardMaterial({ color: col, roughness: 1, metalness: 0, transparent: true, opacity: 0 });
+      const me = new THREE.Mesh(new THREE.PlaneGeometry(w, 700), m);
+      me.rotation.x = -Math.PI / 2; me.position.set(xo, -4.42, TERRAIN_Z_CENTER); scene.add(me); return m;
+    }
+    const edgeMatL = makeStripe(-4.2, 0xffffff);
+    const edgeMatR = makeStripe(4.2, 0xffffff);
+
+    // Center yellow dashes
+    const dashMats = [];
+    for (let i = 0; i < 50; i++) {
+      const dm = new THREE.MeshStandardMaterial({ color: 0xffcc00, roughness: 1, metalness: 0, transparent: true, opacity: 0 });
+      const de = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 5), dm);
+      de.rotation.x = -Math.PI / 2; de.position.set(0, -4.415, i * 14 + 10); scene.add(de); dashMats.push(dm);
+    }
+
+    const allDesertMats = [tMat, roadMat, edgeMatL, edgeMatR, ...dashMats];
+    function setDesertAlpha(a) { allDesertMats.forEach(m => m.opacity = a); }
+
+    /* ─────────────────────────────────────
+       PARTICLES — STUDIO DUST
+    ───────────────────────────────────── */
+    const DC = 1200, dPos = new Float32Array(DC * 3), dVel = new Float32Array(DC * 3);
+    for (let i = 0; i < DC; i++) {
+      dPos[i * 3] = (Math.random() - .5) * 55; dPos[i * 3 + 1] = Math.random() * 22 - 2; dPos[i * 3 + 2] = (Math.random() - .5) * 55;
+      dVel[i * 3] = (Math.random() - .5) * .009; dVel[i * 3 + 1] = Math.random() * .005 + .001; dVel[i * 3 + 2] = (Math.random() - .5) * .009;
+    }
+    const dGeo = new THREE.BufferGeometry(); dGeo.setAttribute('position', new THREE.BufferAttribute(dPos, 3));
+    const dustMesh = new THREE.Points(dGeo, new THREE.PointsMaterial({ color: 0x4466aa, size: .07, transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false }));
+    scene.add(dustMesh);
+
+    /* ─────────────────────────────────────
+       PARTICLES — WELDING SPARKS
+    ───────────────────────────────────── */
+    const SK = 500, skPool = [];
+    const skGeo = new THREE.BufferGeometry(), skArr = new Float32Array(SK * 3).fill(-99999);
+    skGeo.setAttribute('position', new THREE.BufferAttribute(skArr, 3));
+    const sparkMesh = new THREE.Points(skGeo, new THREE.PointsMaterial({ color: 0xffcc22, size: .22, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+    scene.add(sparkMesh);
+    function emitSparks(pos, n = 22) {
+      for (let i = 0; i < n; i++) {
+        const a = Math.random() * Math.PI * 2, v = Math.random() * 3 + .5;
+        skPool.push({ pos: pos.clone(), vel: new THREE.Vector3(Math.cos(a) * v * (Math.random() * 1.5 + .2), Math.random() * 5 + 1.5, Math.sin(a) * v * (Math.random() * 1.5 + .2)), age: 0, life: 28 + Math.random() * 18 });
+        if (skPool.length > SK) skPool.shift();
+      }
+    }
+    function tickSparks() {
+      const a = skGeo.attributes.position.array; for (let i = 0; i < SK; i++) a[i * 3] = -99999;
+      for (let i = skPool.length - 1; i >= 0; i--) {
+        const s = skPool[i]; s.age++; s.pos.add(s.vel); s.vel.y -= .16;
+        if (s.age >= s.life || s.pos.y < -5) { skPool.splice(i, 1); continue; }
+        a[i * 3] = s.pos.x; a[i * 3 + 1] = s.pos.y; a[i * 3 + 2] = s.pos.z;
+      }
+      skGeo.attributes.position.needsUpdate = true;
+    }
+
+    /* ─────────────────────────────────────
+       PARTICLES — EXHAUST SMOKE
+    ───────────────────────────────────── */
+    const EX = 250, exPool = [];
+    const exGeo = new THREE.BufferGeometry(), exArr = new Float32Array(EX * 3).fill(-99999);
+    exGeo.setAttribute('position', new THREE.BufferAttribute(exArr, 3));
+    const exhaustMesh = new THREE.Points(exGeo, new THREE.PointsMaterial({ color: 0x445566, size: .55, transparent: true, opacity: 0, blending: THREE.NormalBlending, depthWrite: false }));
+    scene.add(exhaustMesh);
+    function emitExhaust(wp) {
+      if (exPool.length < EX) exPool.push({
+        pos: wp.clone().add(new THREE.Vector3((Math.random() - .5) * .15, 0, (Math.random() - .5) * .15)),
+        vel: new THREE.Vector3((Math.random() - .5) * .025, Math.random() * .1 + .05, (Math.random() - .5) * .025),
+        age: 0, life: 70 + Math.random() * 50
+      });
+    }
+    function tickExhaust() {
+      const a = exGeo.attributes.position.array; for (let i = 0; i < EX; i++) a[i * 3] = -99999;
+      for (let i = exPool.length - 1; i >= 0; i--) {
+        const p = exPool[i]; p.age++; p.pos.add(p.vel); p.vel.x *= .98; p.vel.z *= .98;
+        if (p.age >= p.life) { exPool.splice(i, 1); continue; }
+        const idx = Math.min(i, EX - 1); a[idx * 3] = p.pos.x; a[idx * 3 + 1] = p.pos.y; a[idx * 3 + 2] = p.pos.z;
+      }
+      exGeo.attributes.position.needsUpdate = true;
+    }
+
+    /* ─────────────────────────────────────
+       PARTICLES — WHEEL DUST
+    ───────────────────────────────────── */
+    const WD = 400, wdPool = [];
+    const wdGeo = new THREE.BufferGeometry(), wdArr = new Float32Array(WD * 3).fill(-99999);
+    wdGeo.setAttribute('position', new THREE.BufferAttribute(wdArr, 3));
+    const wdMesh = new THREE.Points(wdGeo, new THREE.PointsMaterial({ color: 0xaa7733, size: .35, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
+    scene.add(wdMesh);
+    function emitWheelDust(wp) {
+      if (wdPool.length < WD) wdPool.push({
+        pos: wp.clone().add(new THREE.Vector3((Math.random() - .5) * .4, 0, (Math.random() - .5) * .6)),
+        vel: new THREE.Vector3((Math.random() - .5) * .08, Math.random() * .06 + .02, -(Math.random() * .12 + .03)),
+        age: 0, life: 50 + Math.random() * 35
+      });
+    }
+    function tickWheelDust() {
+      const a = wdGeo.attributes.position.array; for (let i = 0; i < WD; i++) a[i * 3] = -99999;
+      for (let i = wdPool.length - 1; i >= 0; i--) {
+        const p = wdPool[i]; p.age++; p.pos.add(p.vel); p.vel.y -= .001;
+        if (p.age >= p.life) { wdPool.splice(i, 1); continue; }
+        const idx = Math.min(i, WD - 1); a[idx * 3] = p.pos.x; a[idx * 3 + 1] = p.pos.y; a[idx * 3 + 2] = p.pos.z;
+      }
+      wdGeo.attributes.position.needsUpdate = true;
+    }
+
+    /* ─────────────────────────────────────
+       GLB MODEL LOAD
+    ───────────────────────────────────── */
+    let truckRoot = null, truckBaseZ = 0;
+    let cabNode = null, bodyNode = null, chassisNode = null;
+    const wheelNodes = [];
+    let headL = null, headR = null;
+    let exStackL = null, exStackR = null;
+    let parts = [];
+    let isLoaded = false;
+
+    // Fake loader progress
+    let fakeP = 0;
+    const $bar = document.getElementById('ldr-bar'), $lsub = document.getElementById('ldr-sub'), $ldr = document.getElementById('loader');
+    const fakeT = setInterval(() => { fakeP = Math.min(fakeP + Math.random() * 7, 87); $bar.style.width = fakeP + '%'; }, 200);
+
+    new GLTFLoader().load('/static-truck.glb', gltf => {
+      clearInterval(fakeT); $bar.style.width = '100%'; $lsub.textContent = 'ENGINE READY';
+      setTimeout(() => $ldr.classList.add('out'), 700);
+
+      truckRoot = gltf.scene; scene.add(truckRoot);
+
+      // Scale + center
+      const b1 = new THREE.Box3().setFromObject(truckRoot);
+      const s1 = b1.getSize(new THREE.Vector3());
+      const sf = 12.0 / Math.max(s1.x, s1.y, s1.z);
+      truckRoot.scale.setScalar(sf);
+
+      const b2 = new THREE.Box3().setFromObject(truckRoot);
+      const c2 = b2.getCenter(new THREE.Vector3());
+      truckRoot.position.set(-c2.x, -b2.min.y - 4.5, -c2.z);
+      truckBaseZ = truckRoot.position.z;
+
+      // ── PREMIUM PBR MATERIALS ──────────────────────────────
+      truckRoot.traverse(node => {
+        if (!node.isMesh) return;
+        node.castShadow = true; node.receiveShadow = true;
+        if (!node.material) return;
+        node.material = node.material.clone();
+        const n = node.name.toLowerCase();
+        const p = node.parent ? node.parent.name.toLowerCase() : '';
+        const m = node.material.name ? node.material.name.toLowerCase() : '';
+
+        if (n.includes('glass') || n.includes('window') || n.includes('windshield') || m.includes('glass') || m.includes('trans')) {
+          // Physical glass — slight tint, reflective
+          node.material = new THREE.MeshPhysicalMaterial({
+            color: 0x88aacc, metalness: 0.0, roughness: 0.0,
+            transparent: true, opacity: 0.28,
+            envMapIntensity: 0.5, side: THREE.DoubleSide
+          });
+          node._isGlass = true;
+        } else if (n.includes('head') || p.includes('head')) {
+          // Cobalt blue clearcoat paint
+          node.material = new THREE.MeshPhysicalMaterial({
+            color: 0x1244ee, metalness: 0.88, roughness: 0.08,
+            clearcoat: 1.0, clearcoatRoughness: 0.04, envMapIntensity: 0.4
+          });
+        } else if (n.includes('body') || p.includes('body')) {
+          // Vivid oxide red with clearcoat
+          node.material = new THREE.MeshPhysicalMaterial({
+            color: 0xff2200, metalness: 0.82, roughness: 0.11,
+            clearcoat: 0.9, clearcoatRoughness: 0.06, envMapIntensity: 0.4
+          });
+        } else if (n.includes('wheel') || n.includes('tire') || n.includes('tyre') || p.includes('wheel')) {
+          // Black ribbed rubber
+          node.material = new THREE.MeshStandardMaterial({
+            color: 0x0e0e0e, metalness: 0.0, roughness: 0.94
+          });
+        } else if (n.includes('rim') || n.includes('circle')) {
+          // Mirror chrome rims
+          node.material = new THREE.MeshPhysicalMaterial({
+            color: 0xffffff, metalness: 1.0, roughness: 0.02, envMapIntensity: 0.7
+          });
+        } else if (n.includes('cylinder') || n.includes('chassis') || n.includes('axle')) {
+          // Polished structural steel
+          node.material = new THREE.MeshPhysicalMaterial({
+            color: 0xd0d0d0, metalness: 0.98, roughness: 0.06, envMapIntensity: 0.5
+          });
+        } else {
+          // Engine/misc dark steel
+          node.material = new THREE.MeshStandardMaterial({
+            color: 0x3a4855, metalness: 0.72, roughness: 0.42
+          });
+        }
+      });
+
+      // ── IDENTIFY KEY NODES ────────────────────────────────
+      truckRoot.traverse(node => {
+        const n = node.name, nl = n.toLowerCase();
+        if ((n === 'Truck_head_Truck_head.L_1' || (nl.includes('head') && !nl.includes('object'))) && !cabNode) cabNode = node;
+        else if ((n === 'Truck_body_Truck_body.L_3' || (nl.includes('body') && !nl.includes('object'))) && !bodyNode) bodyNode = node;
+        else if ((n === 'Cylinder_0' || nl.includes('cylinder')) && !chassisNode) chassisNode = node;
+        else if ((n.startsWith('Empty.0') || (nl.includes('empty') && nl.includes('_'))) && n !== 'Empty_2')
+          if (!wheelNodes.includes(node)) wheelNodes.push(node);
+      });
+
+      // ── HEADLIGHTS ────────────────────────────────────────
+      headL = new THREE.SpotLight(0xfff0cc, 0, 150, Math.PI / 7, 0.22, 1.5);
+      headR = new THREE.SpotLight(0xfff0cc, 0, 150, Math.PI / 7, 0.22, 1.5);
+      headL.castShadow = true; headR.castShadow = true;
+      headL.position.set(-1.1, -0.7, 6.8); headR.position.set(1.1, -0.7, 6.8);
+      const tL = new THREE.Object3D(); tL.position.set(-1.1, -1.8, 50);
+      const tR = new THREE.Object3D(); tR.position.set(1.1, -1.8, 50);
+      truckRoot.add(headL); truckRoot.add(headR); truckRoot.add(tL); truckRoot.add(tR);
+      headL.target = tL; headR.target = tR;
+
+      // ── EXHAUST STACKS ────────────────────────────────────
+      exStackL = new THREE.Object3D(); exStackL.position.set(-0.65, 4.2, 0.8);
+      exStackR = new THREE.Object3D(); exStackR.position.set(0.65, 4.2, 0.8);
+      truckRoot.add(exStackL); truckRoot.add(exStackR);
+
+      // ── BRAKE / TAIL LIGHTS (emissive red) ────────────────
+      truckRoot.traverse(node => {
+        if (!node.isMesh) return;
+        const n = node.name.toLowerCase();
+        if (n.includes('tail') || n.includes('brake') || n.includes('rear')) {
+          node.material = new THREE.MeshStandardMaterial({ color: 0xff0000, emissive: 0xff0000, emissiveIntensity: 1.5, metalness: 0, roughness: 0.4 });
+        }
+      });
+
+      // ── ASSEMBLY PARTS REGISTRY ───────────────────────────
+      const register = (node, key, range) => {
+        if (!node) return;
+        const defPos = node.position.clone();
+        const defRot = new THREE.Euler(node.rotation.x, node.rotation.y, node.rotation.z, node.rotation.order);
+        const scPos = defPos.clone(), scRot = new THREE.Euler(defRot.x, defRot.y, defRot.z, defRot.order);
+        switch (key) {
+          case 'chassis': scPos.y -= 10; scRot.x += .3; break;
+          case 'body': scPos.z -= 20; scPos.y += 4; scRot.y += .4; break;
+          case 'cab': scPos.y += 15; scPos.z += 6; scRot.x -= .4; scRot.y += .22; break;
+          default:
+            const side = defPos.x < 0 ? -1 : 1;
+            scPos.x += side * 10; scPos.y += 2 + Math.random() * 2.5;
+            scPos.z += (Math.random() - .5) * 6; scRot.z += side * Math.PI * 1.6;
+        }
+        parts.push({ node, key, defPos, defRot, scPos, scRot, range, snapped: false });
+      };
+
+      register(chassisNode, 'chassis', [0.00, 0.28]);
+      register(bodyNode, 'body', [0.18, 0.55]);
+      register(cabNode, 'cab', [0.40, 0.72]);
+      wheelNodes.forEach((w, i) => register(w, `wh${i}`, [0.58, 1.00]));
+
+      isLoaded = true;
+    }, undefined, err => { console.error('GLB load error:', err); $lsub.textContent = 'LOAD FAILED'; });
+
+    /* ─────────────────────────────────────
+       MATH HELPERS
+    ───────────────────────────────────── */
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const clamp = (t, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, t));
+    const easeOut3 = t => 1 - Math.pow(1 - t, 3);
+    const easeOut5 = t => 1 - Math.pow(1 - t, 5);
+    const easeIO = t => t < .5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
+
+    /* ─────────────────────────────────────
+       SCROLL
+    ───────────────────────────────────── */
+    let pct = 0, lastPct = 0, smoothedSpeed = 0;
+    const $prog = document.getElementById('prog');
+    const $hint = document.getElementById('hint');
+    const $phs = [0, 1, 2, 3].map(i => document.getElementById('ph' + i));
+    let hintGone = false, activePh = 0;
+
+    window.addEventListener('scroll', () => {
+      const sy = window.scrollY, maxSY = document.body.scrollHeight - innerHeight;
+      pct = maxSY > 0 ? sy / maxSY : 0;
+      $prog.style.width = (pct * 100) + '%';
+      if (!hintGone && sy > 80) { $hint.style.opacity = '0'; hintGone = true; }
+    }, { passive: true });
+
+    function setPhase(i) {
+      if (i === activePh) return; activePh = i;
+      $phs.forEach((d, j) => d.classList.toggle('on', j === i));
+    }
+
+    /* ─────────────────────────────────────
+       DRIVE STATE
+    ───────────────────────────────────── */
+    let driveZ = 0, wheelRot = 0;
+
+    /* ─────────────────────────────────────
+       RENDER LOOP
+    ───────────────────────────────────── */
+    let lastT = 0, time = 0;
+
+    function tick(now = 0) {
+      requestAnimationFrame(tick);
+      const dt = Math.min((now - lastT) / 1000, .05); lastT = now; time += dt;
+
+      // Phase thresholds — assembly now extended to 0.80
+      const TH = [0, .15, .35, .80, .90, 1.0];
+      const phase = pct < TH[1] ? 0 : pct < TH[2] ? 1 : pct < TH[3] ? 2 : pct < TH[4] ? 3 : 4;
+      const asmT = clamp((pct - TH[2]) / (TH[3] - TH[2]));
+      const drvT = clamp((pct - TH[3]) / (TH[4] - TH[3]));
+      const vanT = clamp((pct - TH[4]) / (TH[5] - TH[4]));
+
+      // Update dots
+      setPhase(Math.min(phase, 3));
+
+      // ── TEXT OVERLAYS VISIBILITY ──────────
+      const $hero = document.getElementById('t-hero');
+      const $asm = document.getElementById('t-asm');
+      const $drv = document.getElementById('t-drv');
+      const $van = document.getElementById('t-van');
+      const $asmLabel = document.getElementById('asm-label');
+      const $asmLabelTitle = document.getElementById('asm-label-title');
+      const $asmLabelSub = document.getElementById('asm-label-sub');
+      const $partCounter = document.getElementById('part-counter');
+      const $pcNum = document.getElementById('pc-num');
+      const $ltTop = document.getElementById('letter-top');
+      const $ltBot = document.getElementById('letter-bot');
+
+      if ($hero) $hero.classList.toggle('visible', pct >= 0 && pct < 0.20);
+      if ($asm) $asm.classList.toggle('visible', phase === 2);
+      if ($drv) $drv.classList.toggle('visible', phase === 3);
+      if ($van) $van.classList.toggle('visible', phase === 4);
+
+      // Cinematic bars — driver + vanish phases
+      const cinematic = phase >= 3;
+      if ($ltTop) $ltTop.classList.toggle('cin', cinematic);
+      if ($ltBot) $ltBot.classList.toggle('cin', cinematic);
+
+      // Assembly sub-label + part counter
+      if ($asmLabel && $partCounter) {
+        const showAsm = phase === 2;
+        $asmLabel.classList.toggle('visible', showAsm);
+        $partCounter.classList.toggle('visible', showAsm);
+        if (showAsm && $asmLabelTitle && $asmLabelSub) {
+          // 4 sub-stages
+          const asmStages = [
+            { t: 'STRUCTURAL CORE', s: 'CHASSIS · LOAD-BEARING FRAME' },
+            { t: 'BODY SHELL', s: 'ARMOUR-GRADE STEEL PANELS' },
+            { t: 'CAB UNIT', s: 'AERODYNAMIC FORM FACTOR' },
+            { t: 'WHEELS & AXLES', s: 'ALL-TERRAIN GRIP SYSTEM' },
+          ];
+          const si = asmT < 0.28 ? 0 : asmT < 0.55 ? 1 : asmT < 0.72 ? 2 : 3;
+          $asmLabelTitle.textContent = asmStages[si].t;
+          $asmLabelSub.textContent = asmStages[si].s;
+          // Part counter
+          const snapped = parts.filter(p => p.snapped).length;
+          const total = parts.length || 1;
+          if ($pcNum) $pcNum.textContent = snapped;
+        }
+      }
+
+      // Calculate scroll speed for audio revs
+      const scrollSpeed = Math.abs(pct - lastPct) / (dt || 0.016);
+      lastPct = pct;
+      smoothedSpeed = lerp(smoothedSpeed, scrollSpeed, 0.08);
+
+      // ── DUST ─────────────────────────────
+      for (let i = 0; i < DC; i++) {
+        dPos[i * 3] += dVel[i * 3]; dPos[i * 3 + 1] += dVel[i * 3 + 1]; dPos[i * 3 + 2] += dVel[i * 3 + 2];
+        if (dPos[i * 3 + 1] > 22) dPos[i * 3 + 1] = -2;
+        if (Math.abs(dPos[i * 3]) > 32) dPos[i * 3] *= -.9;
+        if (Math.abs(dPos[i * 3 + 2]) > 32) dPos[i * 3 + 2] *= -.9;
+      }
+      dGeo.attributes.position.needsUpdate = true;
+      tickSparks(); tickExhaust(); tickWheelDust();
+
+      // ── LIGHT/ENV DEFAULTS ───────────────
+      spOrange.intensity = 3; spCyan.intensity = 2;
+      grid.visible = true; studioFloor.visible = true;
+      floorMat.opacity = 1;
+      if (headL && headR) { headL.intensity = 0; headR.intensity = 0; }
+      exhaustMesh.material.opacity = 0; wdMesh.material.opacity = 0;
+      setDesertAlpha(0); sunSphere.visible = false;
+      dustMesh.material.opacity = .45; dustMesh.material.color.setHex(0x3355aa);
+      // Sweeping studio light
+      sweepLight.position.x = Math.sin(time * 0.5) * 22;
+      sweepLight.position.z = Math.cos(time * 0.5) * 22;
+      sweepLight.intensity = lerp(sweepLight.intensity, 0.6, 0.04);
+
+      // ── AUDIO VOLUME CONTROL ──────────────
+      if (audio.isInitialized && !audio.isMuted) {
+        audio.humGain.gain.setValueAtTime(lerp(audio.humGain.gain.value, 0.28 * (1 - asmT * 0.9), 0.05), audio.ctx.currentTime);
+        audio.windGain.gain.setValueAtTime(lerp(audio.windGain.gain.value, 0.0, 0.05), audio.ctx.currentTime);
+        audio.engineGain.gain.setValueAtTime(lerp(audio.engineGain.gain.value, 0.0, 0.1), audio.ctx.currentTime);
+        audio.turboGain && audio.turboGain.gain.setValueAtTime(0, audio.ctx.currentTime);
+        audio.exhaustNoiseGain && audio.exhaustNoiseGain.gain.setValueAtTime(0, audio.ctx.currentTime);
+        audio.rumbleGain && audio.rumbleGain.gain.setValueAtTime(0, audio.ctx.currentTime);
+        audio.engineStarted = false;
+      }
+
+      // ── SKY defaults (dark studio) ───────
+      SU.turbidity.value = lerp(SU.turbidity.value, 0.5, .04);
+      SU.rayleigh.value = lerp(SU.rayleigh.value, 0.12, .04);
+      SU.mieCoefficient.value = lerp(SU.mieCoefficient.value, 0.002, .04);
+      SU.mieDirectionalG.value = lerp(SU.mieDirectionalG.value, 0.7, .04);
+      SU.sunPosition.value.lerp(new THREE.Vector3(-.5, -.4, .8).normalize(), .04);
+
+      sunKey.color.set(0xffffff); sunKey.intensity = 0.4;
+      sunKey.position.set(15, 28, 14);
+      ambL.color.set(0x8090cc); ambL.intensity = 0.15;
+      fillBlue.intensity = 0.25; rimL.intensity = 0.15;
+      fog.color.set(0x060a14); fog.density = 0.001;
+      bloom.strength = lerp(bloom.strength, 0.05, .03);
+
+      /* ══════════════════════════════════
+         PHASES 0-1 — HERO / DISCOVERY
+      ══════════════════════════════════ */
+      if (phase <= 1 && isLoaded) {
+        truckRoot.position.z = truckBaseZ; driveZ = 0;
+        parts.forEach((pt, i) => {
+          const spd = phase === 1 ? .55 : .35, amp = phase === 1 ? .22 : .14;
+          pt.node.position.set(
+            pt.scPos.x + Math.sin(time * spd + i * 1.4) * amp,
+            pt.scPos.y + Math.cos(time * spd * .85 + i * .95) * amp,
+            pt.scPos.z + Math.sin(time * spd * .7 + i * 1.8) * amp
+          );
+          const ra = phase === 1 ? .09 : .055;
+          pt.node.rotation.x = pt.scRot.x + Math.sin(time * .09 + i) * ra;
+          pt.node.rotation.y = pt.scRot.y + Math.cos(time * .07 + i) * ra;
+          pt.node.rotation.z = pt.scRot.z + Math.sin(time * .08 + i) * ra;
+        });
+        const ang = time * (phase === 1 ? .20 : .13);
+        const r = phase === 1 ? 30 : 28, h = phase === 1 ? 3.5 : 5.5;
+        TP.set(Math.sin(ang) * r, h + Math.sin(time * .08) * 1.5, Math.cos(ang) * r);
+        TL.set(0, -.5, 0);
+        bloom.strength = lerp(bloom.strength, 0.05, .03);
+      }
+
+      /* ══════════════════════════════════
+         PHASE 2 — ASSEMBLY (4 sub-stages)
+      ══════════════════════════════════ */
+      else if (phase === 2 && isLoaded) {
+        truckRoot.position.z = truckBaseZ; driveZ = 0;
+        // Determine assembly sub-stage for camera
+        const asmStageIdx = asmT < 0.28 ? 0 : asmT < 0.55 ? 1 : asmT < 0.72 ? 2 : 3;
+        parts.forEach(pt => {
+          const [rs, re] = pt.range;
+          const t = easeOut5(clamp((asmT - rs) / (re - rs)));
+          pt.node.position.lerpVectors(pt.scPos, pt.defPos, t);
+          pt.node.rotation.x = lerp(pt.scRot.x, pt.defRot.x, t);
+          pt.node.rotation.y = lerp(pt.scRot.y, pt.defRot.y, t);
+          pt.node.rotation.z = lerp(pt.scRot.z, pt.defRot.z, t);
+          // Emit sparks + weld sound near completion
+          if (t > .90 && t < .99 && Math.random() < .22) {
+            const wp = new THREE.Vector3(); pt.node.getWorldPosition(wp);
+            emitSparks(wp, 16);
+            if (Math.random() < 0.04) audio.playWeld();
+            // Weld flash
+            weldFlash.position.copy(wp); weldFlash.intensity = 6;
+          } else {
+            weldFlash.intensity = lerp(weldFlash.intensity, 0, 0.35);
+          }
+          // Trigger snap sound
+          if (t >= 1.0) {
+            if (!pt.snapped) { pt.snapped = true; audio.playSnap(); }
+          } else if (t < 0.92) {
+            pt.snapped = false;
+          }
+        });
+        // Per-stage camera angles
+        let ang, r, h;
+        if (asmStageIdx === 0) { // chassis: low angle looking up
+          ang = asmT * Math.PI * 0.8 + Math.PI * 0.6;
+          r = lerp(30, 24, asmT / 0.28); h = lerp(1.5, 3, asmT / 0.28);
+        } else if (asmStageIdx === 1) { // body: side sweep
+          const st = (asmT - 0.28) / 0.27;
+          ang = Math.PI * 1.2 + st * Math.PI * 0.7;
+          r = lerp(24, 20, st); h = lerp(3, 5, st);
+        } else if (asmStageIdx === 2) { // cab: high frontal
+          const st = (asmT - 0.55) / 0.17;
+          ang = Math.PI * 1.9 + st * Math.PI * 0.5;
+          r = lerp(20, 17, st); h = lerp(5, 2, st);
+        } else { // wheels: low rear side
+          const st = (asmT - 0.72) / 0.28;
+          ang = Math.PI * 2.4 + st * Math.PI * 0.55;
+          r = lerp(17, 16, st); h = lerp(2, 1.5, st);
+        }
+        TP.set(Math.sin(ang) * r, h, Math.cos(ang) * r);
+        TL.set(0, lerp(-.5, 0.8, asmT), 0);
+        bloom.strength = lerp(bloom.strength, lerp(0.05, 0.10, asmT), .04);
+        // Stage-specific light colors
+        const stageColors = [0xff6600, 0x00aaff, 0xffffff, 0xff2200];
+        spOrange.color.set(stageColors[asmStageIdx]);
+        spOrange.intensity = lerp(1.5, 3.5, asmT);
+        spCyan.intensity = lerp(1.0, 2.5, asmT);
+        // Final assembly celebration burst
+        if (asmT > .95) {
+          const bt = (asmT - .95) / .05;
+          spOrange.intensity = lerp(3.5, 8, easeOut3(bt));
+          spCyan.intensity = lerp(2.5, 6, easeOut3(bt));
+        }
+        // Assembly audio — hum transitions to metal/weld noise
+        if (audio.isInitialized && !audio.isMuted) {
+          audio.humGain.gain.setValueAtTime(lerp(audio.humGain.gain.value, 0.08, 0.04), audio.ctx.currentTime);
+        }
+      }
+
+      /* ══════════════════════════════════
+         PHASE 3 — DRIVER SEAT DRIVE
+      ══════════════════════════════════ */
+      else if (phase === 3 && isLoaded) {
+        // Lock parts assembled
+        parts.forEach(pt => {
+          pt.node.position.copy(pt.defPos);
+          pt.node.rotation.x = pt.defRot.x; pt.node.rotation.y = pt.defRot.y; pt.node.rotation.z = pt.defRot.z;
+        });
+
+        // Smooth drive forward
+        const trgZ = drvT * 22;
+        driveZ = lerp(driveZ, trgZ, .06);
+        truckRoot.position.z = truckBaseZ + driveZ;
+
+        // Continuous wheel spin
+        wheelRot += dt * (8 + drvT * 18);
+        wheelNodes.forEach(w => { w.rotation.x = wheelRot * (w.position.x < 0 ? 1 : -1); });
+
+        // Headlights ON — realistic intensity
+        if (headL && headR) { headL.intensity = 15; headR.intensity = 15; }
+
+        // Exhaust smoke from stacks
+        if (exStackL && exStackR) {
+          const wL = new THREE.Vector3(), wR = new THREE.Vector3();
+          exStackL.getWorldPosition(wL); exStackR.getWorldPosition(wR);
+          if (Math.random() < .55) emitExhaust(wL);
+          if (Math.random() < .55) emitExhaust(wR);
+        }
+        exhaustMesh.material.opacity = lerp(0, .55, drvT);
+
+        // Wheel dust on desert
+        if (drvT > .15) {
+          wheelNodes.forEach(w => {
+            const wp = new THREE.Vector3(); w.getWorldPosition(wp); wp.y = -4.3;
+            if (Math.random() < .3) emitWheelDust(wp);
+          });
+          wdMesh.material.opacity = lerp(0, .4, (drvT - .15) / .85);
+        }
+
+        // Glass goes transparent for driver visibility
+        truckRoot.traverse(n => {
+          if (n._isGlass && n.material) n.material.opacity = lerp(.28, .05, drvT);
+        });
+
+        // Desert environment fades in
+        const envT = easeIO(drvT);
+        setDesertAlpha(envT);
+        grid.visible = false;
+        floorMat.opacity = 1 - envT; floorMat.transparent = true;
+
+        // Sky → sunset
+        SU.turbidity.value = lerp(SU.turbidity.value, 2.0, .05);
+        SU.rayleigh.value = lerp(SU.rayleigh.value, 0.2, .05);
+        SU.mieCoefficient.value = lerp(SU.mieCoefficient.value, 0.0, .05);
+        SU.mieDirectionalG.value = lerp(SU.mieDirectionalG.value, 0.5, .05);
+        const sunElev = lerp(-.3, .06, envT);
+        SU.sunPosition.value.set(-0.3, sunElev, 1.0).normalize();
+        // Sun sphere on horizon
+        if (envT > .5) {
+          sunSphere.visible = true;
+          const sd = SU.sunPosition.value;
+          sunSphere.position.copy(sd.clone().multiplyScalar(400000));
+          sunSphere.material.emissive.setHSL(.07, .9, .5);
+        }
+
+        sunKey.color.lerp(new THREE.Color(0xff7722), .05);
+        sunKey.intensity = lerp(0.4, 0.2, envT);
+        sunKey.position.lerp(new THREE.Vector3(-20, 8, 14), .05);
+        spOrange.intensity = lerp(3, 0, envT);
+        spCyan.intensity = lerp(2, 0, envT);
+        ambL.color.lerp(new THREE.Color(0xcc5522), .04);
+        ambL.intensity = lerp(0.15, 0.06, envT);
+        fog.color.setRGB(lerp(.04, .12, envT), lerp(.06, .05, envT), lerp(.08, .02, envT));
+        fog.density = lerp(.001, .007, envT);
+        bloom.strength = lerp(bloom.strength, 0.05, .03);
+
+        // ── AUDIO ENGINE DRIVE ──────────────
+        if (audio.isInitialized && !audio.isMuted) {
+          audio.humGain.gain.setValueAtTime(lerp(audio.humGain.gain.value, 0.01, 0.05), audio.ctx.currentTime);
+          audio.windGain.gain.setValueAtTime(lerp(audio.windGain.gain.value, 0.12 + drvT * 0.08, 0.05), audio.ctx.currentTime);
+          if (!audio.engineStarted) {
+            audio.startEngine();
+          } else {
+            const rpm = 60 + drvT * 80 + smoothedSpeed * 120;
+            const targetEngineFreq = rpm * 0.7;
+            const targetPistonFreq = rpm * 0.25;
+            audio.engineOsc.frequency.setValueAtTime(lerp(audio.engineOsc.frequency.value, targetEngineFreq, 0.08), audio.ctx.currentTime);
+            audio.engineSub.frequency.setValueAtTime(lerp(audio.engineSub.frequency.value, targetEngineFreq * 0.5, 0.08), audio.ctx.currentTime);
+            audio.pistonOsc.frequency.setValueAtTime(lerp(audio.pistonOsc.frequency.value, targetPistonFreq, 0.08), audio.ctx.currentTime);
+            audio.engineGain.gain.setValueAtTime(lerp(audio.engineGain.gain.value, 0.3 + smoothedSpeed * 0.18, 0.08), audio.ctx.currentTime);
+            audio.engineFilter.frequency.setValueAtTime(lerp(audio.engineFilter.frequency.value, 180 + smoothedSpeed * 200, 0.08), audio.ctx.currentTime);
+            // Turbo whine rises with rpm
+            if (audio.turboOsc) audio.turboOsc.frequency.setValueAtTime(lerp(audio.turboOsc.frequency.value, 800 + rpm * 0.8, 0.05), audio.ctx.currentTime);
+            if (audio.turboGain) audio.turboGain.gain.setValueAtTime(lerp(audio.turboGain.gain.value, 0.018 + smoothedSpeed * 0.012, 0.06), audio.ctx.currentTime);
+            // Exhaust noise
+            if (audio.exhaustNoiseGain) audio.exhaustNoiseGain.gain.setValueAtTime(lerp(audio.exhaustNoiseGain.gain.value, 0.12 + smoothedSpeed * 0.08, 0.06), audio.ctx.currentTime);
+            // Road rumble
+            if (audio.rumbleGain) audio.rumbleGain.gain.setValueAtTime(lerp(audio.rumbleGain.gain.value, 0.06 + drvT * 0.04, 0.06), audio.ctx.currentTime);
+            // Gear shift detection
+            const gearThresholds = [0.02, 0.05, 0.09, 0.14];
+            gearThresholds.forEach(thresh => {
+              if (audio.lastGearSpeed < thresh && smoothedSpeed >= thresh) audio.playGearShift();
+            });
+          }
+          audio.lastGearSpeed = smoothedSpeed;
+        }
+        dustMesh.material.color.lerp(new THREE.Color(0x997744), .04);
+
+        // Camera: inside driver seat
+        truckRoot.updateMatrixWorld(true);
+        if (cabNode) {
+          const cabW = new THREE.Vector3(); cabNode.getWorldPosition(cabW);
+          // Driver's eye position: offset from cab center
+          const eyeW = cabW.clone().add(new THREE.Vector3(-.4, .5, 2.2));
+          const shake = .016;
+          eyeW.x += (Math.random() - .5) * shake; eyeW.y += (Math.random() - .5) * shake * .4;
+          TP.copy(eyeW);
+          TL.copy(cabW).add(new THREE.Vector3(-.4, .5, 18));
+        }
+        cam.fov = lerp(cam.fov, 48, drvT * .05); cam.updateProjectionMatrix();
+      }
+
+      /* ══════════════════════════════════
+         PHASE 4 — VANISH ON DESERT ROAD
+      ══════════════════════════════════ */
+      else if (phase === 4 && isLoaded) {
+        parts.forEach(pt => {
+          pt.node.position.copy(pt.defPos);
+          pt.node.rotation.x = pt.defRot.x; pt.node.rotation.y = pt.defRot.y; pt.node.rotation.z = pt.defRot.z;
+        });
+
+        // Truck accelerates away
+        const trgZ = 22 + vanT * 140;
+        driveZ = lerp(driveZ, trgZ, lerp(.04, .025, vanT));
+        truckRoot.position.z = truckBaseZ + driveZ;
+
+        wheelRot += dt * (28 + vanT * 24);
+        wheelNodes.forEach(w => { w.rotation.x = wheelRot * (w.position.x < 0 ? 1 : -1); });
+
+        // Heavy exhaust + dust
+        if (exStackL && exStackR) {
+          const wL = new THREE.Vector3(), wR = new THREE.Vector3();
+          exStackL.getWorldPosition(wL); exStackR.getWorldPosition(wR);
+          emitExhaust(wL); emitExhaust(wR);
+        }
+        exhaustMesh.material.opacity = .75;
+        wheelNodes.forEach(w => {
+          const wp = new THREE.Vector3(); w.getWorldPosition(wp); wp.y = -4.3;
+          emitWheelDust(wp); emitWheelDust(wp);
+        });
+        wdMesh.material.opacity = lerp(.4, .85, vanT);
+
+        // Headlights fade as truck gets tiny
+        if (headL && headR) { headL.intensity = lerp(15, 0, vanT); headR.intensity = lerp(15, 0, vanT); }
+
+        // Full desert
+        setDesertAlpha(1.0); grid.visible = false; studioFloor.visible = false;
+
+        // Deep sunset sky
+        SU.turbidity.value = lerp(SU.turbidity.value, 2.0, .03);
+        SU.rayleigh.value = lerp(SU.rayleigh.value, 0.2, .03);
+        SU.mieCoefficient.value = lerp(SU.mieCoefficient.value, 0.0, .03);
+        SU.mieDirectionalG.value = lerp(SU.mieDirectionalG.value, 0.5, .03);
+        SU.sunPosition.value.set(-.3, .04, 1.0).normalize();
+        sunSphere.visible = true;
+        sunSphere.position.copy(SU.sunPosition.value.clone().multiplyScalar(400000));
+        sunSphere.material.emissive.setHSL(.05, .95, .48);
+        sunSphere.material.emissive = new THREE.Color(0xff3300); // deep orange instead of light orange
+        sunSphere.material.emissiveIntensity = 0.15;
+
+        sunKey.color.set(0xff5511); sunKey.intensity = 0.2;
+        sunKey.position.set(-20, 8, 14);
+        spOrange.intensity = 0; spCyan.intensity = 0;
+        ambL.color.set(0xaa3311); ambL.intensity = 0.05;
+        fillBlue.intensity = 0; rimL.intensity = 0;
+
+        // Massive fog swallows truck
+        const fogD = lerp(.007, .08, easeIO(vanT));
+        fog.color.setRGB(.12, .05, .02); fog.density = fogD;
+        dustMesh.material.color.setHex(0xaa6622); dustMesh.material.opacity = .65;
+        bloom.strength = lerp(bloom.strength, 0.05, .03);
+
+        // ── AUDIO ENGINE VANISH ─────────────
+        if (audio.isInitialized && !audio.isMuted) {
+          audio.humGain.gain.setValueAtTime(lerp(audio.humGain.gain.value, 0.0, 0.05), audio.ctx.currentTime);
+          audio.windGain.gain.setValueAtTime(lerp(audio.windGain.gain.value, 0.22 + vanT * 0.12, 0.05), audio.ctx.currentTime);
+          const distFactor = 1 / (1 + vanT * 4.5);
+          const targetEngineVol = (0.28 + smoothedSpeed * 0.10) * distFactor;
+          const targetEngineFilter = lerp(200, 30, vanT); // Muffles as truck recedes
+          audio.engineGain.gain.setValueAtTime(lerp(audio.engineGain.gain.value, targetEngineVol, 0.07), audio.ctx.currentTime);
+          audio.engineFilter.frequency.setValueAtTime(lerp(audio.engineFilter.frequency.value, targetEngineFilter, 0.07), audio.ctx.currentTime);
+          audio.engineOsc.frequency.setValueAtTime(lerp(audio.engineOsc.frequency.value, 55 + vanT * 8, 0.07), audio.ctx.currentTime);
+          audio.engineSub.frequency.setValueAtTime(lerp(audio.engineSub.frequency.value, 27 + vanT * 4, 0.07), audio.ctx.currentTime);
+          // Turbo fades with distance
+          if (audio.turboGain) audio.turboGain.gain.setValueAtTime(lerp(audio.turboGain.gain.value, 0.015 * distFactor, 0.06), audio.ctx.currentTime);
+          if (audio.exhaustNoiseGain) audio.exhaustNoiseGain.gain.setValueAtTime(lerp(audio.exhaustNoiseGain.gain.value, 0.10 * distFactor, 0.06), audio.ctx.currentTime);
+          if (audio.rumbleGain) audio.rumbleGain.gain.setValueAtTime(lerp(audio.rumbleGain.gain.value, 0.0, 0.06), audio.ctx.currentTime);
+        }
+
+        // Roadside camera watching truck disappear
+        TP.set(5.5, 2.0, lerp(18, 26, vanT * .12));
+        const twp = new THREE.Vector3(); truckRoot.getWorldPosition(twp); twp.y += 1.2;
+        TL.copy(twp);
+        cam.fov = lerp(cam.fov, 56, .03); cam.updateProjectionMatrix();
+      }
+
+      /* ── SMOOTH CAMERA ────────────────── */
+      const cs = phase >= 3 ? .10 : .04;
+      CP.lerp(TP, cs); CL.lerp(TL, cs + .01);
+      cam.position.copy(CP); cam.lookAt(CL);
+
+      composer.render();
+    }
+
+    tick();
+  </script>
+</body>
+
+</html>
